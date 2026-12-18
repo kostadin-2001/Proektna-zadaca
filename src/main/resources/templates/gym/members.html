@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Members')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1>Members</h1>
+    <nav th:replace="~{fragments :: gymnav('members')}"></nav>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="toolbar">
+        <div class="seg">
+            <a th:href="@{/gym/members}" th:classappend="${filter == 'all'} ? 'on'">All</a>
+            <a th:href="@{/gym/members(filter='active')}" th:classappend="${filter == 'active'} ? 'on'">Active only</a>
+        </div>
+        <span class="muted" th:text="${members.size()} + ' member(s)'"></span>
+    </div>
+
+    <section class="card table-wrap">
+        <table>
+            <thead>
+            <tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Membership</th></tr>
+            </thead>
+            <tbody>
+            <tr th:if="${members.isEmpty()}"><td colspan="5" class="muted">No members.</td></tr>
+            <tr th:each="m : ${members}">
+                <td><a th:href="@{/gym/members/{id}(id=${m.id})}" th:text="${m.firstName + ' ' + m.lastName}"></a></td>
+                <td th:text="${m.email}"></td>
+                <td th:text="${m.phone} ?: '—'"></td>
+                <td th:text="${#temporals.format(m.joinDate, 'dd.MM.yyyy')}"></td>
+                <td>
+                    <span th:if="${m.validUntil == null}" class="badge muted">No payments</span>
+                    <span th:if="${m.validUntil != null and m.active}" class="badge ok"
+                          th:text="'Active until ' + ${#temporals.format(m.validUntil, 'dd.MM.yyyy')}"></span>
+                    <span th:if="${m.validUntil != null and !m.active}" class="badge danger"
+                          th:text="'Expired ' + ${#temporals.format(m.validUntil, 'dd.MM.yyyy')}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" sec:authorize="hasRole('SUPER_ADMIN')">
+        <h2>Add member</h2>
+        <form th:action="@{/gym/members}" method="post" class="grid-form">
+            <label>First name <input name="firstName" required maxlength="40"></label>
+            <label>Last name <input name="lastName" required maxlength="40"></label>
+            <label>Email <input type="email" name="email" required maxlength="100"></label>
+            <label>Phone <input name="phone" maxlength="20"></label>
+            <label>Join date <input type="date" name="joinDate" th:value="${today}"></label>
+            <button type="submit" class="primary">Add member</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

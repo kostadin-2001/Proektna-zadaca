@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: user-management
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:usermgmt}
+    username: ${DB_USER:usermgmt}
+    password: ${DB_PASSWORD:usermgmt}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  kibana-url: ${KIBANA_URL:http://localhost:5601}
+  super-admin:
+    username: ${SUPER_ADMIN_USERNAME:superadmin}
+    email: ${SUPER_ADMIN_EMAIL:superadmin@example.com}
+    password: ${SUPER_ADMIN_PASSWORD:ChangeMe123!}
+
+logstash:
+  host: ${LOGSTASH_HOST:localhost}
+  port: ${LOGSTASH_PORT:5044}

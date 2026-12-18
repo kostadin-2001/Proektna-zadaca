@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Membership types')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1>Membership types</h1>
+    <nav th:replace="~{fragments :: gymnav('memberships')}"></nav>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <!-- read-only list for MEMBER role -->
+    <section class="card table-wrap" sec:authorize="!hasRole('SUPER_ADMIN')">
+        <table>
+            <thead><tr><th>Name</th><th class="r">Duration (days)</th><th class="r">Price (ден.)</th></tr></thead>
+            <tbody>
+            <tr th:each="ms : ${memberships}">
+                <td th:text="${ms.name}"></td>
+                <td class="r" th:text="${ms.durationDays}"></td>
+                <td class="r" th:text="${#numbers.formatDecimal(ms.price, 1, 'POINT', 2, 'COMMA')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- editable rows for SUPER_ADMIN -->
+    <section class="card" sec:authorize="hasRole('SUPER_ADMIN')">
+        <div class="edit-row head"><span>Name</span><span>Duration (days)</span><span>Price (ден.)</span><span></span></div>
+        <div class="edit-row" th:each="ms : ${memberships}">
+            <form th:id="'ms' + ${ms.id}" th:action="@{/gym/memberships/{id}(id=${ms.id})}" method="post" class="contents">
+                <input name="name" th:value="${ms.name}" required maxlength="40" aria-label="Name">
+                <input type="number" name="durationDays" th:value="${ms.durationDays}" min="1" required aria-label="Duration in days">
+                <input type="number" name="price" th:value="${ms.price}" min="0" step="0.01" required aria-label="Price">
+            </form>
+            <span class="row-actions">
+                <button type="submit" th:attr="form='ms' + ${ms.id}">Save</button>
+                <form th:action="@{/gym/memberships/{id}/delete(id=${ms.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Delete this membership type?')">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </span>
+        </div>
+
+        <h2 class="mt">Add membership type</h2>
+        <form th:action="@{/gym/memberships}" method="post" class="edit-row">
+            <input name="name" placeholder="e.g. Полугодишна" required maxlength="40" aria-label="Name">
+            <input type="number" name="durationDays" placeholder="days" min="1" required aria-label="Duration in days">
+            <input type="number" name="price" placeholder="price" min="0" step="0.01" required aria-label="Price">
+            <button type="submit" class="primary">Add</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

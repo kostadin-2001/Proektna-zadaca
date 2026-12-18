@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Trainers')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1>Trainers</h1>
+    <nav th:replace="~{fragments :: gymnav('trainers')}"></nav>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <section class="card table-wrap" sec:authorize="!hasRole('SUPER_ADMIN')">
+        <table>
+            <thead><tr><th>First name</th><th>Last name</th><th>Specialty</th></tr></thead>
+            <tbody>
+            <tr th:each="t : ${trainers}">
+                <td th:text="${t.firstName}"></td>
+                <td th:text="${t.lastName}"></td>
+                <td th:text="${t.specialty} ?: '—'"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card" sec:authorize="hasRole('SUPER_ADMIN')">
+        <div class="edit-row head"><span>First name</span><span>Last name</span><span>Specialty</span><span></span></div>
+        <div class="edit-row" th:each="t : ${trainers}">
+            <form th:id="'tr' + ${t.id}" th:action="@{/gym/trainers/{id}(id=${t.id})}" method="post" class="contents">
+                <input name="firstName" th:value="${t.firstName}" required maxlength="40" aria-label="First name">
+                <input name="lastName" th:value="${t.lastName}" required maxlength="40" aria-label="Last name">
+                <input name="specialty" th:value="${t.specialty}" maxlength="80" aria-label="Specialty">
+            </form>
+            <span class="row-actions">
+                <button type="submit" th:attr="form='tr' + ${t.id}">Save</button>
+                <form th:action="@{/gym/trainers/{id}/delete(id=${t.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Delete this trainer?')">
+                    <button type="submit" class="danger">Delete</button>
+                </form>
+            </span>
+        </div>
+
+        <h2 class="mt">Add trainer</h2>
+        <form th:action="@{/gym/trainers}" method="post" class="edit-row">
+            <input name="firstName" placeholder="First name" required maxlength="40" aria-label="First name">
+            <input name="lastName" placeholder="Last name" required maxlength="40" aria-label="Last name">
+            <input name="specialty" placeholder="Specialty" maxlength="80" aria-label="Specialty">
+            <button type="submit" class="primary">Add</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

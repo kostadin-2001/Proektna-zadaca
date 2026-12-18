@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1 th:text="'Welcome, ' + ${me.username()}">Welcome</h1>
+
+    <section class="card">
+        <h2>My profile</h2>
+        <dl class="props">
+            <dt>Username</dt><dd th:text="${me.username()}"></dd>
+            <dt>Email</dt><dd th:text="${me.email()}"></dd>
+            <dt>Role</dt><dd><span class="badge" th:classappend="${me.role().name() == 'MEMBER'} ? 'muted'" th:text="${me.role()}"></span></dd>
+            <dt>Member since</dt><dd th:text="${#temporals.format(me.createdAt(), 'yyyy-MM-dd HH:mm')}"></dd>
+        </dl>
+    </section>
+
+    <section sec:authorize="hasRole('SUPER_ADMIN')">
+        <div class="stats">
+            <div class="card stat"><span class="num" th:text="${totalUsers}">0</span><span class="muted">Total users</span></div>
+            <div class="card stat"><span class="num" th:text="${adminCount}">0</span><span class="muted">Super admins</span></div>
+            <div class="card stat"><span class="num" th:text="${memberCount}">0</span><span class="muted">Members</span></div>
+        </div>
+        <div class="card actions">
+            <a class="button primary" th:href="@{/admin/users}">Manage users</a>
+            <a class="button" th:href="${kibanaUrl} + '/app/discover'" target="_blank" rel="noopener">Open application logs in Kibana ↗</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

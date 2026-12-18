@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head(${member.fullName})}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <p><a th:href="@{/gym/members}">← All members</a></p>
+    <h1>
+        <span th:text="${member.fullName}"></span>
+        <span th:if="${active}" class="badge ok">Active membership</span>
+        <span th:unless="${active}" class="badge danger">No active membership</span>
+    </h1>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <div class="two-col">
+        <section class="card">
+            <h2>Details</h2>
+            <!-- read-only view for MEMBER role -->
+            <dl class="props" sec:authorize="!hasRole('SUPER_ADMIN')">
+                <dt>Email</dt><dd th:text="${member.email}"></dd>
+                <dt>Phone</dt><dd th:text="${member.phone} ?: '—'"></dd>
+                <dt>Joined</dt><dd th:text="${#temporals.format(member.joinDate, 'dd.MM.yyyy')}"></dd>
+            </dl>
+            <!-- editable for SUPER_ADMIN -->
+            <form sec:authorize="hasRole('SUPER_ADMIN')" th:action="@{/gym/members/{id}(id=${member.id})}" method="post" class="stack">
+                <div class="row2">
+                    <label>First name <input name="firstName" th:value="${member.firstName}" required maxlength="40"></label>
+                    <label>Last name <input name="lastName" th:value="${member.lastName}" required maxlength="40"></label>
+                </div>
+                <label>Email <input type="email" name="email" th:value="${member.email}" required maxlength="100"></label>
+                <div class="row2">
+                    <label>Phone <input name="phone" th:value="${member.phone}" maxlength="20"></label>
+                    <label>Join date <input type="date" name="joinDate" th:value="${member.joinDate}" required></label>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="primary">Save changes</button>
+                </div>
+            </form>
+            <form sec:authorize="hasRole('SUPER_ADMIN')" th:action="@{/gym/members/{id}/delete(id=${member.id})}" method="post"
+                  class="danger-zone" onsubmit="return confirm('Delete this member?')">
+                <button type="submit" class="danger">Delete member</button>
+                <span class="muted">Only possible if the member has no payments.</span>
+            </form>
+        </section>
+
+        <section class="card" sec:authorize="hasRole('SUPER_ADMIN')">
+            <h2>Record payment</h2>
+            <p class="muted" th:if="${memberships.isEmpty()}">Add a membership type first.</p>
+            <form th:unless="${memberships.isEmpty()}" th:action="@{/gym/members/{id}/payments(id=${member.id})}" method="post" class="stack" id="payForm">
+                <label>Membership
+                    <select name="membershipId" id="membershipId" required>
+                        <option th:each="ms : ${memberships}" th:value="${ms.id}"
+                                th:attr="data-price=${ms.price},data-days=${ms.durationDays}"
+                                th:text="${ms.name + ' — ' + ms.durationDays + ' days, ' + #numbers.formatDecimal(ms.price, 1, 'POINT', 0, 'COMMA') + ' ден.'}"></option>
+                    </select>
+                </label>
+                <div class="row2">
+                    <label>Payment date <input type="date" name="paymentDate" id="paymentDate" th:value="${today}" required></label>
+                    <label>Amount (ден.) <input type="number" name="amount" id="amount" step="0.01" min="0.01" required></label>
+                </div>
+                <label>Valid until <input type="date" name="validUntil" id="validUntil" required>
+                    <small class="muted">Filled in from the membership duration; you can change it.</small>
+                </label>
+                <button type="submit" class="primary">Record payment</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card table-wrap">
+        <h2 class="pad">Payments</h2>
+        <table>
+            <thead><tr><th>#</th><th>Membership</th><th>Paid on</th><th class="r">Amount (ден.)</th><th>Valid until</th><th sec:authorize="hasRole('SUPER_ADMIN')"></th></tr></thead>
+            <tbody>
+            <tr th:if="${payments.isEmpty()}"><td colspan="6" class="muted">No payments yet.</td></tr>
+            <tr th:each="p : ${payments}">
+                <td th:text="${p.id()}"></td>
+                <td th:text="${p.membershipName()}"></td>
+                <td th:text="${#temporals.format(p.paymentDate(), 'dd.MM.yyyy')}"></td>
+                <td class="r" th:text="${#numbers.formatDecimal(p.amount(), 1, 'POINT', 2, 'COMMA')}"></td>
+                <td>
+                    <span class="badge" th:classappend="${p.valid()} ? 'ok' : 'muted'" th:text="${#temporals.format(p.validUntil(), 'dd.MM.yyyy')}"></span>
+                </td>
+                <td sec:authorize="hasRole('SUPER_ADMIN')">
+                    <form th:action="@{/gym/payments/{id}/delete(id=${p.id()},memberId=${member.id})}" method="post"
+                          class="inline" onsubmit="return confirm('Delete this payment?')">
+                        <button type="submit" class="danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<script>
+    // Pre-fill amount and valid-until from the chosen membership type
+    (function () {
+        const sel = document.getElementById('membershipId');
+        if (!sel) return;
+        const date = document.getElementById('paymentDate');
+        const amount = document.getElementById('amount');
+        const until = document.getElementById('validUntil');
+        function fill() {
+            const opt = sel.selectedOptions[0];
+            amount.value = opt.dataset.price;
+            const d = new Date(date.value + 'T00:00:00Z');
+            if (!isNaN(d)) {
+                d.setUTCDate(d.getUTCDate() + Number(opt.dataset.days));
+                until.value = d.toISOString().slice(0, 10);
+            }
+        }
+        sel.addEventListener('change', fill);
+        date.addEventListener('change', fill);
+        fill();
+    })();
+</script>
+</body>
+</html>

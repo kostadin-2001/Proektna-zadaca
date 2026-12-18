@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' · Fitness Center'">Fitness Center</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="topbar" class="nav">
+    <a class="brand" th:href="@{/}">Fitness Center</a>
+    <nav sec:authorize="isAuthenticated()">
+        <a th:href="@{/}">Dashboard</a>
+        <a th:href="@{/gym}">Gym</a>
+        <a sec:authorize="hasRole('SUPER_ADMIN')" th:href="@{/admin/users}">Users</a>
+        <a sec:authorize="hasRole('SUPER_ADMIN')" th:href="${kibanaUrl} + '/app/discover'" target="_blank" rel="noopener">Logs (Kibana) ↗</a>
+        <span class="who">
+            <span sec:authentication="name">user</span>
+            <span class="badge" sec:authorize="hasRole('SUPER_ADMIN')">SUPER_ADMIN</span>
+            <span class="badge muted" sec:authorize="hasRole('MEMBER')">MEMBER</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button type="submit" class="link">Sign out</button>
+        </form>
+    </nav>
+</header>
+
+<nav th:fragment="gymnav(active)" class="tabs">
+    <a th:href="@{/gym}" th:classappend="${active == 'overview'} ? 'on'">Overview</a>
+    <a th:href="@{/gym/members}" th:classappend="${active == 'members'} ? 'on'">Members</a>
+    <a th:href="@{/gym/payments}" th:classappend="${active == 'payments'} ? 'on'">Payments</a>
+    <a th:href="@{/gym/memberships}" th:classappend="${active == 'memberships'} ? 'on'">Membership types</a>
+    <a th:href="@{/gym/trainers}" th:classappend="${active == 'trainers'} ? 'on'">Trainers</a>
+</nav>
+
+<div th:fragment="flash">
+    <div class="alert success" th:if="${success}" th:text="${success}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+</body>
+</html>

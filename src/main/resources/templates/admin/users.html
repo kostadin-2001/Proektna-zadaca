@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1>Users</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <section class="card table-wrap">
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id()}"></td>
+                <td th:text="${u.username()}"></td>
+                <td th:text="${u.email()}"></td>
+                <td>
+                    <form th:action="@{/admin/users/{id}/role(id=${u.id()})}" method="post" class="inline">
+                        <select name="role" onchange="this.form.submit()" th:disabled="${u.username() == currentUser}">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role()}"></option>
+                        </select>
+                    </form>
+                </td>
+                <td>
+                    <span class="badge" th:if="${u.enabled()}">Active</span>
+                    <span class="badge danger" th:unless="${u.enabled()}">Disabled</span>
+                </td>
+                <td th:text="${#temporals.format(u.createdAt(), 'yyyy-MM-dd HH:mm')}"></td>
+                <td class="row-actions" th:unless="${u.username() == currentUser}">
+                    <form th:if="${u.enabled()}" th:action="@{/admin/users/{id}/disable(id=${u.id()})}" method="post" class="inline">
+                        <button type="submit">Disable</button>
+                    </form>
+                    <form th:unless="${u.enabled()}" th:action="@{/admin/users/{id}/enable(id=${u.id()})}" method="post" class="inline">
+                        <button type="submit">Enable</button>
+                    </form>
+                    <form th:action="@{/admin/users/{id}/delete(id=${u.id()})}" method="post" class="inline"
+                          th:attr="onsubmit=|return confirm('Delete user ${u.username()}?')|">
+                        <button type="submit" class="danger">Delete</button>
+                    </form>
+                </td>
+                <td th:if="${u.username() == currentUser}" class="muted">(you)</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card narrow-left">
+        <h2>Add user</h2>
+        <form th:action="@{/admin/users}" method="post" class="grid-form">
+            <label>Username <input type="text" name="username" required minlength="3"></label>
+            <label>Email <input type="email" name="email" required></label>
+            <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+            <label>Role
+                <select name="role">
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r.name() == 'MEMBER'}"></option>
+                </select>
+            </label>
+            <button type="submit" class="primary">Add user</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

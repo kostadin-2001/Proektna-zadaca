@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Register')}"></head>
+<body class="center">
+<main class="card narrow">
+    <h1>Create account</h1>
+    <p class="muted">New accounts get the MEMBER role.</p>
+
+    <form th:action="@{/register}" th:object="${form}" method="post" class="stack">
+        <div class="alert error" th:if="${#fields.hasGlobalErrors()}" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+
+        <label>Username
+            <input type="text" th:field="*{username}" autocomplete="username" required>
+            <small class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+        </label>
+        <label>Email
+            <input type="email" th:field="*{email}" autocomplete="email" required>
+            <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+        </label>
+        <label>Password <span class="muted">(min 8 characters)</span>
+            <input type="password" th:field="*{password}" autocomplete="new-password" required>
+            <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+        </label>
+        <button type="submit" class="primary">Create account</button>
+    </form>
+    <p class="muted">Already registered? <a th:href="@{/login}">Sign in</a></p>
+</main>
+</body>
+</html>

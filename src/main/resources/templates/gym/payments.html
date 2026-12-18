@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Payments')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1>Payments</h1>
+    <nav th:replace="~{fragments :: gymnav('payments')}"></nav>
+    <div th:replace="~{fragments :: flash}"></div>
+
+    <form method="get" th:action="@{/gym/payments}" class="card toolbar-form">
+        <label>From <input type="date" name="from" th:value="${from}"></label>
+        <label>To <input type="date" name="to" th:value="${to}"></label>
+        <button type="submit" class="primary">Show</button>
+        <span class="spacer"></span>
+        <span><span class="muted">Total in period:</span>
+            <strong th:text="${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')} + ' ден.'"></strong></span>
+    </form>
+
+    <section class="card table-wrap">
+        <table>
+            <thead><tr><th>#</th><th>Member</th><th>Membership</th><th>Paid on</th><th class="r">Amount (ден.)</th><th>Valid until</th></tr></thead>
+            <tbody>
+            <tr th:if="${payments.isEmpty()}"><td colspan="6" class="muted">No payments in this period.</td></tr>
+            <tr th:each="p : ${payments}">
+                <td th:text="${p.paymentId}"></td>
+                <td th:text="${p.firstName + ' ' + p.lastName}"></td>
+                <td th:text="${p.membershipName}"></td>
+                <td th:text="${#temporals.format(p.paymentDate, 'dd.MM.yyyy')}"></td>
+                <td class="r" th:text="${#numbers.formatDecimal(p.amount, 1, 'POINT', 2, 'COMMA')}"></td>
+                <td>
+                    <span class="badge" th:classappend="${!p.validUntil.isBefore(today)} ? 'ok' : 'muted'"
+                          th:text="${#temporals.format(p.validUntil, 'dd.MM.yyyy')}"></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <p class="muted">Payments are recorded from a member's page.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Gym overview')}"></head>
+<body>
+<header th:replace="~{fragments :: topbar}"></header>
+<main class="container">
+    <h1>Fitness center</h1>
+    <nav th:replace="~{fragments :: gymnav('overview')}"></nav>
+
+    <div class="stats">
+        <a class="card stat" th:href="@{/gym/members}"><span class="num" th:text="${report.totalMembers()}">0</span><span class="muted">Members</span></a>
+        <a class="card stat" th:href="@{/gym/members(filter='active')}"><span class="num ok" th:text="${report.activeMembers()}">0</span><span class="muted">With active membership</span></a>
+        <a class="card stat" th:href="@{/gym/trainers}"><span class="num" th:text="${report.trainers()}">0</span><span class="muted">Trainers</span></a>
+        <div class="card stat"><span class="num" th:text="${#numbers.formatDecimal(report.incomeLast30Days(), 1, 'POINT', 0, 'COMMA')}">0</span><span class="muted">Income, last 30 days (ден.)</span></div>
+        <div class="card stat"><span class="num" th:text="${#numbers.formatDecimal(report.totalIncome(), 1, 'POINT', 0, 'COMMA')}">0</span><span class="muted">Total income (ден.)</span></div>
+    </div>
+
+    <div class="two-col">
+        <section class="card">
+            <h2>Payments per membership type</h2>
+            <table>
+                <thead><tr><th>Membership</th><th class="r">Payments</th><th class="r">Income (ден.)</th></tr></thead>
+                <tbody>
+                <tr th:each="s : ${report.perMembership()}">
+                    <td th:text="${s.name}"></td>
+                    <td class="r" th:text="${s.payments}"></td>
+                    <td class="r" th:text="${#numbers.formatDecimal(s.income, 1, 'POINT', 2, 'COMMA')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>Expiring in the next 7 days</h2>
+            <p class="muted" th:if="${report.expiringSoon().isEmpty()}">No memberships expire in the next 7 days.</p>
+            <table th:unless="${report.expiringSoon().isEmpty()}">
+                <thead><tr><th>Member</th><th>Valid until</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${report.expiringSoon()}">
+                    <td><a th:href="@{/gym/members/{id}(id=${m.id})}" th:text="${m.firstName + ' ' + m.lastName}"></a></td>
+                    <td><span class="badge warn" th:text="${#temporals.format(m.validUntil, 'dd.MM.yyyy')}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <section class="card actions" sec:authorize="hasRole('SUPER_ADMIN')">
+        <a class="button primary" th:href="@{/gym/members}">Add member / record payment</a>
+        <a class="button" th:href="${kibanaUrl} + '/app/discover'" target="_blank" rel="noopener">Gym activity in Kibana ↗</a>
+    </section>
+</main>
+</body>
+</html>
